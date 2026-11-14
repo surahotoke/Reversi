@@ -1,7 +1,10 @@
 :root {
-  --square-size: 60px;
-  --square-border: 2px black;
+  --square-size: round(down, min(11dvw, 9dvh), 4px);
+  --square-border: max(1px, round(--ss(3), 1px)) black;
   --board-color: green;
+}
+html {
+  font-size: --ss(35);
 }
 html::before, html::after {
   position: absolute;
@@ -9,21 +12,22 @@ html::before, html::after {
 }
 html::before {
   position-area: top;
-  font-size: 4rem;
+  font-size: 2.5rem;
 }
 html::after {
   position-area: bottom;
   white-space: pre-wrap;
-  tab-size: calc(.6*8*var(--square-size));
-  font-size: 2rem;
+  tab-size: --bs(60);
+  font-size: 1.3rem;
 }
 ::scroll-marker-group {
   anchor-name: --board;
+  margin-top: --ss(160);
   margin-inline: auto;
-  width: calc(8*var(--square-size));
-  height: calc(8*var(--square-size));
-  border: solid 8px;
-  border-radius: 12px;
+  width: --bs(100);
+  height: --bs(100);
+  border: solid --ss(15);
+  border-radius: --ss(21);
   background: var(--board-color);
   display: flex;
   overflow: hidden;
@@ -37,12 +41,12 @@ html::after {
 ::column::scroll-marker {
   width: 0;
   height: 0;
-  padding: calc(var(--square-size)/2);
+  padding: --ss(50);
   box-shadow: inset 0 0 0 var(--square-border);
-  border-radius: 4px;
+  border-radius: --ss(6);
   visibility: if(style(--id: 0): hidden);
   translate: calc((--col() - var(--id) - 1)*100%) calc((--row() - 1)*100%);
-  view-timeline: --mapping x auto calc(100% - 128*var(--square-size));
+  view-timeline: --mapping x auto calc(100% - --ss(12800));
   --row: --row();
   --col: --col();
   --hint-color: if(
@@ -50,8 +54,8 @@ html::after {
     else: color-mix(var(--player) var(--hint-ratio, 20%), var(--board-color));
   );
   background:
-    radial-gradient(var(--square-color, transparent) calc(.32*var(--square-size)), transparent 0),
-    radial-gradient(var(--hint-color, transparent) calc(.12*var(--square-size)), transparent 0);
+    radial-gradient(var(--square-color, transparent) --ss(32), transparent 0),
+    radial-gradient(var(--hint-color, transparent) --ss(12), transparent 0);
 }
 ::column::scroll-marker:hover { --hint-ratio: 50% }
 ::column::scroll-marker:hover:active { --hint-ratio: 80% }
@@ -71,6 +75,14 @@ html::after {
 }
 @function --digit(--x <integer>, --place <integer>: 1, --base <integer>: 8) returns <integer> {
   result: mod(round(down, var(--x) / var(--place)), var(--base));
+}
+/* ss: square size. --ss(100) is the size of a square */
+@function --ss(--number <number>: 1) returns <length> {
+  result: calc(var(--number) * var(--square-size) / 100);
+}
+/* bs: board size. --bs(100) is the size of the board */
+@function --bs(--number <number>: 1) returns <length> {
+  result: calc(var(--number) * --ss(8));
 }
 @keyframes mapping {
   from { --id: 0 }

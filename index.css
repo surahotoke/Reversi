@@ -8,7 +8,7 @@ html::after {
 body {
   height: 129px;
   columns: 129;
-  scroll-marker-group: after;
+  scroll-marker-group: before;
 }
 body::before {
   content: '';
