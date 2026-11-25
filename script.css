@@ -111,7 +111,7 @@ body::after {
     style(--written-color: none): --initial-color();
     else: var(--written-color);
   );
-  pointer-events: if(style(--count-self: 0): none);
+  interactivity: if(style(--count-self: 0): inert);
   --↔: --↔();
   --↕: --↕();
   --⤡: --⤡();
@@ -382,4 +382,10 @@ body::after {
 }
 @supports (--bug585707051: --unfixed) {
   body::after { counter-reset: _ var(--id) }
+}
+@supports (--bug593777963: --unfixed) {
+  body {
+    width: 0;
+    gap: 0;
+  }
 }
