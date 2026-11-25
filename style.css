@@ -30,7 +30,6 @@ html::after {
   border-radius: --ss(21);
   background: var(--board-color);
   display: flex;
-  overflow: hidden;
 }
 ::column {
   timeline-scope: --mapping;
@@ -46,7 +45,7 @@ html::after {
   border-radius: --ss(6);
   visibility: if(style(--id: 0): hidden);
   translate: calc((--col() - var(--id) - 1)*100%) calc((--row() - 1)*100%);
-  view-timeline: --mapping x auto calc(100% - --ss(12800));
+  view-timeline: --mapping x calc(50% - --bs(50)) calc(50% + --bs(50) - --ss(12800));
   --row: --row();
   --col: --col();
   --hint-color: if(

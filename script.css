@@ -112,7 +112,7 @@ body::after {
     style(--written-color: none): --initial-color();
     else: var(--written-color);
   );
-  pointer-events: if(style(--count-self: 0): none);
+  interactivity: if(style(--count-self: 0): inert);
   --↔: --↔();
   --↕: --↕();
   --⤡: --⤡();
@@ -379,5 +379,11 @@ body::after {
       style((--Δ→: var(--Δ↑)) and ((0 <= var(--Δ→) <= var(--↗)) or (0 <= var(--Δ←) <= var(--↙)))): 1;
       else: 0;
     );
+  }
+}
+@supports (--bug593777963: --unfixed) or (--bug593642237: --unfixed) {
+  body {
+    width: 0;
+    gap: .1px;
   }
 }
