@@ -102,7 +102,8 @@ body::after {
     counter(stones, zero8x)
     counter(last-pass, positive-zero4)
     counter(passes, odd-zero2)
-    counter(moves, positive-zero1);
+    counter(moves, positive-zero1)
+    / '';
   position: fixed;
   width: 0;
   height: 0;
@@ -198,6 +199,7 @@ body::after {
       style(--square-color: transparent):;
       style(--ab: a): stones var(--square-color);
       else:);
+  counter-reset: row var(--row) col var(--col);
   letter-spacing: 1px;
   word-spacing: 63px;
   content: if(
@@ -207,7 +209,7 @@ body::after {
       counter(var(--↕), valid-zero8x)
       counter(var(--↔), valid-zero1x);
     else: '';
-  );
+  ) / counter(col, lower-alpha) counter(row);
   --count-name: if(
     style((--row: var(--place-row)) and (--col: var(--place-col))): if(
       style(--ab: a): --count-a;
@@ -477,9 +479,6 @@ body::after {
       else: 0;
     );
   }
-}
-@supports (--bug585707051: --unfixed) {
-  body::after { counter-reset: _ var(--id) }
 }
 @supports (--bug593777963: --unfixed) {
   body {
