@@ -20,6 +20,12 @@ html {
     style(--is-after-pass: 0): passing;
     else: over;
   );
+  --player-type: if(
+    style(--phase: setup): human;
+    style((--player: black) and (--is-cpu-black: 1)): cpu;
+    style((--player: white) and (--is-cpu-white: 1)): cpu;
+    else: human;
+  );
   transition: --phase 0s 9e9s allow-discrete;
   &:has(:active) {
     --phase: play;
@@ -57,8 +63,8 @@ body {
   animation-timeline: --place, --count-a, --count-b;
   animation-range:
     contain calc(100% - --ss(12700)),
-    -100% calc(4096px - 100%),
-    -100% calc(4096px - 100%);
+    -100% calc(8192px - 100%),
+    -100% calc(8192px - 100%);
   --place-row: --row();
   --place-col: --col();
   --←: --digit(var(--count-a));
@@ -69,6 +75,11 @@ body {
   --↓: --digit(var(--count-b), 8);
   --↘: --digit(var(--count-b), 64);
   --↙: --digit(var(--count-b), 512);
+  --cpu-player: if(style(--player-type: cpu): var(--player));
+  transition: if(
+    style(--player-type: cpu): --cpu-player 0s .5s allow-discrete;
+    else: none;
+  );
 }
 body::after {
   letter-spacing: 1px;
@@ -119,11 +130,13 @@ body::after {
   transition:
     if(style(--is-writing-color: 1): -none; else: --written-color 0s 9e9s allow-discrete),
     --written-pass 0s if(style(--is-writing-pass: 1): 1s; else: 9e9s) allow-discrete;
+  --is-valid: sign(--digit(var(--count-self), 1, 4096));
+  --is-cpu-picked: --digit(var(--count-self), 4096, 2);
   --square-color: if(
     style(--written-color: none): --initial-color();
     else: var(--written-color);
   );
-  interactivity: if(style(--count-self: 0): inert);
+  interactivity: if(style((--is-valid: 0) or (--player-type: cpu)): inert);
   --↔: --↔();
   --↕: --↕();
   --⤡: --⤡();
@@ -141,9 +154,7 @@ body::after {
       style(--square: E): var(--↔) 7 var(--↕) 7 var(--⤡) 7 var(--⤢) 7;
       style(--square: O): var(--↔) var(--↕) var(--⤡) var(--⤢);
       else:)
-    if(
-      style(--count-self: 0):;
-      else: moves)
+    if(style(--is-valid: 1): moves; else:)
     if(style(--written-pass: passed): passes; else:)
     if(
       style(--square-color: transparent):;
@@ -152,8 +163,10 @@ body::after {
   counter-reset: row var(--row) col var(--col);
   letter-spacing: 1px;
   word-spacing: 63px;
+  tab-size: 4096px;
   content: if(
     style(--square: E):
+      if(style(--is-valid: 1): counter(moves, one-tab1); else:)
       counter(var(--⤢), valid-space8x)
       counter(var(--⤡), valid-space1x)
       counter(var(--↕), valid-zero8x)
@@ -166,11 +179,15 @@ body::after {
       else: --count-b);
     else: none;
   );
+  --is-pressing: if(
+    style(--player-type: human): var(--is-human-picked, 0);
+    style(--cpu-player: var(--player)): var(--is-cpu-picked);
+    else: 0;
+  );
   scroll-timeline: --count-self x, var(--count-name) x;
+  view-timeline-name: --mapping, if(style(--is-pressing: 1): --place; else: none);
 }
-::column::scroll-marker:target-current:hover {
-  view-timeline-name: --mapping, --place;
-}
+::column::scroll-marker:target-current:hover { --is-human-picked: 1 }
 @container style(--phase: setup) {
   ::column::scroll-marker { interactivity: inert }
 }
@@ -292,6 +309,11 @@ body::after {
   range: 1 6;
   fallback: -none;
 }
+@counter-style one-tab1 {
+  system: fixed;
+  symbols: '\9';
+  fallback: -none;
+}
 @counter-style -none {
   system: cyclic;
   symbols: '';
@@ -306,13 +328,13 @@ body::after {
   to { --is-cpu-white: 1 }
 }
 @keyframes count-a {
-  to { --count-a: 4096 }
+  to { --count-a: 8192 }
 }
 @keyframes count-b {
-  to { --count-b: 4096 }
+  to { --count-b: 8192 }
 }
 @keyframes count-self {
-  to { --count-self: 4096 }
+  to { --count-self: 8192 }
 }
 @property --score {
   syntax: '<integer>';
@@ -354,6 +376,16 @@ body::after {
   inherits: false;
   initial-value: 0;
 }
+@property --is-valid {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --is-cpu-picked {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
 @property --player {
   syntax: 'black | white';
   inherits: true;
@@ -361,6 +393,16 @@ body::after {
 }
 @property --game-state {
   syntax: 'none | playing | passing | over';
+  inherits: true;
+  initial-value: none;
+}
+@property --player-type {
+  syntax: 'human | cpu';
+  inherits: true;
+  initial-value: human;
+}
+@property --cpu-player {
+  syntax: 'none | black | white';
   inherits: true;
   initial-value: none;
 }

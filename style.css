@@ -65,8 +65,8 @@ html::after {
   --row: --row();
   --col: --col();
   --hint-color: if(
-    style(--count-self: 0): transparent;
-    else: color-mix(var(--player) var(--hint-ratio, 20%), var(--board-color));
+    style(--is-valid: 1): color-mix(var(--player) var(--hint-ratio, 20%), var(--board-color));
+    else: transparent;
   );
   background:
     radial-gradient(var(--hint-color, transparent) --ss(12), transparent 0),
