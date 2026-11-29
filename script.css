@@ -1,8 +1,8 @@
 html {
   timeline-scope: --score;
-  animation: score linear;
-  animation-timeline: --score;
-  animation-range: -100% calc(65536px - 100%);
+  animation: score linear, cpu-black both, cpu-white both;
+  animation-timeline: --score, scroll(x), scroll(y);
+  animation-range: -100% calc(65536px - 100%), normal, normal;
   --has-moves: --digit(var(--score), 1, 2);
   --is-passes-odd: --digit(var(--score), 2, 2);
   --is-after-pass: --digit(var(--score), 4, 2);
@@ -14,12 +14,22 @@ html {
     else: white;
   );
   --game-state: if(
-    style(--score: 0): loading;
+    style(--phase: setup): none;
     style(--stones: 64): over;
     style(--has-moves: 1): playing;
     style(--is-after-pass: 0): passing;
     else: over;
   );
+  transition: --phase 0s 9e9s allow-discrete;
+  &:has(:active) {
+    --phase: play;
+    transition: none;
+  }
+  &::scroll-button(*) { content: var(--label) if(style(--phase: setup): ' ⇄'; else:) }
+  &::scroll-button(up) { --label: '○CPU' }
+  &::scroll-button(down) { --label: '○Player' }
+  &::scroll-button(left) { --label: '●CPU' }
+  &::scroll-button(right) { --label: '●Player' }
 }
 html::after {
   transition: --game-state 0s .2s allow-discrete;
@@ -27,8 +37,9 @@ html::after {
   content: if(
     style(--game-state: passing): 'pass...';
     style(--game-state: over): counter(result, symbols('●WIN' 'DRAW' '○WIN')) ' ' counter(black) ' - ' counter(white);
-    else: revert-rule;
-  );
+    else: '●' counter(black) '\9○' counter(white);
+  ) '\Avs'
+  if(style(--phase: setup): '\ASwitch modes, then click the board to start!'; else:);
 }
 body {
   counter-reset:
@@ -160,6 +171,12 @@ body::after {
 ::column::scroll-marker:target-current:hover {
   view-timeline-name: --mapping, --place;
 }
+@container style(--phase: setup) {
+  ::column::scroll-marker { interactivity: inert }
+}
+@container style(--phase: play) {
+  &::scroll-button(*) { interactivity: inert }
+}
 @function --initial-color() returns type(black | white | transparent) {
   result: if(
     style(
@@ -282,6 +299,12 @@ body::after {
 @keyframes score {
   to { --score: 65536 }
 }
+@keyframes cpu-black {
+  to { --is-cpu-black: 1 }
+}
+@keyframes cpu-white {
+  to { --is-cpu-white: 1 }
+}
 @keyframes count-a {
   to { --count-a: 4096 }
 }
@@ -292,6 +315,16 @@ body::after {
   to { --count-self: 4096 }
 }
 @property --score {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --is-cpu-black {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --is-cpu-white {
   syntax: '<integer>';
   inherits: false;
   initial-value: 0;
@@ -327,9 +360,9 @@ body::after {
   initial-value: black;
 }
 @property --game-state {
-  syntax: 'loading | playing | passing | over';
+  syntax: 'none | playing | passing | over';
   inherits: true;
-  initial-value: loading;
+  initial-value: none;
 }
 @property --ab {
   syntax: 'a | b';
@@ -358,13 +391,20 @@ body::after {
   initial-value: E;
 }
 @media (resolution < 1x) {
+  html { interactivity: inert }
+  html::scroll-button(*) { content: none }
   html::after { content: 'Press [Ctrl/⌘] and [+] to zoom in.' }
 }
 @supports not (
   selector(::column::scroll-marker) and
   (text-overflow: 'Chrome 157: bug566965154 fixed')
 ) {
-  html::after { content: 'This game needs Chrome 157 or later on desktop or Android.' }
+  html { interactivity: inert }
+  html::scroll-button(*) { content: none }
+  html::after {
+    content: 'This game needs Chrome 157 or later on desktop or Android.';
+    white-space: pre-wrap;
+  }
 }
 
 /* Always true. This is only a label: delete the block when the bug is fixed. */

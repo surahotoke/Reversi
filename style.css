@@ -1,10 +1,22 @@
 :root {
-  --square-size: round(min(11dvw, 9dvh), 1px);
+  --square-size: round(min(11dvw, 8.2dvh), 1px);
   --square-border: max(1px, round(--ss(3), 1px)) black;
   --board-color: green;
 }
 html {
   font-size: --ss(35);
+  width: calc-size(stretch, size + 1px);
+  height: calc-size(stretch, size + 1px);
+  &::scroll-button(*) {
+    box-sizing: content-box;
+    padding: 0 .4rem;
+    position: absolute;
+    position-anchor: --status;
+    position-area: center;
+  }
+  &::scroll-button(*):disabled { visibility: hidden }
+  &::scroll-button(up), &::scroll-button(down) { translate: calc(50% + 1.6rem) }
+  &::scroll-button(left), &::scroll-button(right) { translate: calc(-50% - 1.6rem) }
 }
 html::before, html::after {
   position: absolute;
@@ -15,10 +27,14 @@ html::before {
   font-size: 2.5rem;
 }
 html::after {
+  anchor-name: --status;
   position-area: bottom;
-  white-space: pre-wrap;
+  white-space: pre;
   tab-size: --bs(60);
   font-size: 1.3rem;
+  text-align: center;
+  max-width: calc-size(stretch, size - 2.4rem);
+  text-fit: shrink per-line-all;
 }
 ::scroll-marker-group {
   anchor-name: --board;
@@ -30,6 +46,7 @@ html::after {
   border-radius: --ss(21);
   background: var(--board-color);
   display: flex;
+  transition: filter 300ms;
 }
 ::column {
   timeline-scope: --mapping;
@@ -57,6 +74,29 @@ html::after {
 }
 ::column::scroll-marker:hover { --hint-ratio: 50% }
 ::column::scroll-marker:hover:active { --hint-ratio: 80% }
+@container style(--phase: setup) {
+  &::scroll-button(*) {
+    z-index: 1;
+    cursor: pointer;
+    font: unset;
+    width: 9.6ch;
+    text-align-last: justify;
+    text-justify: inter-word;
+  }
+  ::scroll-marker-group {
+    cursor: pointer;
+    filter: brightness(36%) blur(2px);
+  }
+  :hover::scroll-marker-group { filter: brightness(68%) blur(1px) }
+  ::column::scroll-marker { --hint-color: transparent }
+}
+@container style(--phase: play) {
+  &::scroll-button(*) {
+    all: unset;
+    bottom: 0;
+    font-size: 1.3rem;
+  }
+}
 @function --row() returns <integer> {
   result: calc(if(
     style(--id: 0): 0;
@@ -90,4 +130,9 @@ html::after {
   syntax: '<integer>';
   inherits: true;
   initial-value: 0;
+}
+@property --phase {
+  syntax: 'setup | play';
+  inherits: true;
+  initial-value: setup;
 }

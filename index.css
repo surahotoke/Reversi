@@ -3,8 +3,12 @@ html::before {
   content: 'Reversi';
 }
 html::after {
-  content: '●' counter(black) '\9○' counter(white);
+  content: '●0\9○0\Avs\ASwitch modes, then click the board to start!';
 }
+html::scroll-button(up) { content: '○CPU ⇄' }
+html::scroll-button(down) { content: '○Player ⇄' }
+html::scroll-button(left) { content: '●CPU ⇄' }
+html::scroll-button(right) { content: '●Player ⇄' }
 body {
   height: 128px;
   columns: 128;
