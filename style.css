@@ -50,8 +50,8 @@ html::after {
   --row: --row();
   --col: --col();
   --hint-color: if(
-    style(--count-self: 0): transparent;
-    else: alpha(from var(--player) / var(--hint-alpha, 20%));
+    style(--is-valid: 1): alpha(from var(--player) / var(--hint-alpha, 20%));
+    else: transparent;
   );
   background:
     radial-gradient(var(--hint-color, transparent) --ss(12), transparent 0),
