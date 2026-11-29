@@ -1,6 +1,6 @@
 # Reversi
 
-Reversi written entirely in CSS. Minimal HTML, zero JavaScript.
+Reversi written entirely in CSS, with a computer opponent. Minimal HTML, zero JavaScript.
 
 **[Play it here](https://surahotoke.github.io/Reversi)** (requires Chrome 157 or later)
 
@@ -16,9 +16,11 @@ Reversi written entirely in CSS. Minimal HTML, zero JavaScript.
 
 ## Notes
 
+- Use the buttons below the board to choose Player or CPU for each side, then click the board to start.
 - It works even with JavaScript turned off in the browser settings.
 
 ## Links
 
+- Two-player version: [Reversi-pvp](https://github.com/surahotoke/Reversi-pvp)
 - Previous version: [Reversi-legacy](https://github.com/surahotoke/Reversi-legacy)
 - License: [MIT](LICENSE)
