@@ -1,5 +1,5 @@
 :root {
-  --square-size: round(min(11dvw, 9dvh), 1px);
+  --square-size: round(min(11dvw, 8.2dvh), 1px);
   --square-border: max(1px, round(--ss(3), 1px)) black;
   --board-color: green;
 }
@@ -16,9 +16,11 @@ html::before {
 }
 html::after {
   position-area: bottom;
-  white-space: pre-wrap;
+  white-space: pre;
   tab-size: --bs(60);
   font-size: 1.3rem;
+  text-align: center;
+  cursor: all-scroll;
 }
 ::scroll-marker-group {
   anchor-name: --board;

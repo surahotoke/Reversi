@@ -1,8 +1,8 @@
 html {
-  timeline-scope: --score;
-  animation: score linear;
-  animation-timeline: --score;
-  animation-range: -100% calc(65536px - 100%);
+  timeline-scope: --score, --cpu-black, --cpu-white;
+  animation: score linear, cpu-black both, cpu-white both;
+  animation-timeline: --score, --cpu-black, --cpu-white;
+  animation-range: -100% calc(65536px - 100%), normal, normal;
   --has-moves: --digit(var(--score), 1, 2);
   --is-passes-odd: --digit(var(--score), 2, 2);
   --is-after-pass: --digit(var(--score), 4, 2);
@@ -22,13 +22,24 @@ html {
   );
 }
 html::after {
+  --is-cpu-black: inherit;
+  --is-cpu-white: inherit;
   transition: --game-state 0s .2s allow-discrete;
   counter-reset: result calc(2 + sign(var(--white) - var(--black)));
-  content: if(
-    style(--game-state: passing): 'pass...';
-    style(--game-state: over): counter(result, symbols('●WIN' 'DRAW' '○WIN')) ' ' counter(black) ' - ' counter(white);
-    else: revert-rule;
-  );
+  content:
+    '●' if(style(--is-cpu-black: 1): 'CPU'; else: 'Player') if(style(--stones: 4): '[↔]'; else:) ' vs ○'
+    if(style(--is-cpu-white: 1): 'CPU'; else: 'Player') if(style(--stones: 4): '[↕]'; else:) '\A'
+    if(
+      style(--game-state: passing): 'pass...';
+      style(--game-state: over): counter(result, symbols('●WIN' 'DRAW' '○WIN')) ' ' counter(black) ' - ' counter(white);
+      else: '●' counter(black) '\9○' counter(white);
+    ) '\A'
+    if(style(--stones: 4): 'Scroll here to play against CPU'; else:);
+  width: calc-size(auto, size - 1px);
+  height: calc-size(auto, size - 1px);
+  overflow: auto;
+  interactivity: if(style(var(--stones) > 4): inert);
+  scroll-timeline: --cpu-black x, --cpu-white y;
 }
 body {
   counter-reset:
@@ -291,6 +302,12 @@ body::after {
 @keyframes score {
   to { --score: 65536 }
 }
+@keyframes cpu-black {
+  to { --is-cpu-black: 1 }
+}
+@keyframes cpu-white {
+  to { --is-cpu-white: 1 }
+}
 @property --count-self {
   syntax: '<integer>';
   inherits: true;
@@ -307,6 +324,16 @@ body::after {
   initial-value: 0;
 }
 @property --score {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --is-cpu-black {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --is-cpu-white {
   syntax: '<integer>';
   inherits: false;
   initial-value: 0;
@@ -364,7 +391,10 @@ body::after {
   selector(::column::scroll-marker) and
   (text-overflow: 'Chrome 157: bug566965154 fixed')
 ) {
-  html::after { content: 'This game needs Chrome 157 or later on desktop or Android.' }
+  html::after {
+    content: 'This game needs Chrome 157 or later on desktop or Android.';
+    white-space: pre-wrap;
+  }
 }
 
 /* Always true. This is only a label: delete the block when the bug is fixed. */

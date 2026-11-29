@@ -3,7 +3,7 @@ html::before {
   content: 'Reversi';
 }
 html::after {
-  content: '●' counter(black) '\9○' counter(white);
+  content: '●Player[↔] vs ○Player[↕]\A●0\9○0\AScroll here to play against CPU';
 }
 body {
   height: 128px;
