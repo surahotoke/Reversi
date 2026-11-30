@@ -157,7 +157,7 @@ body::after {
   );
   scroll-timeline: --count-self x, var(--count-name) x;
 }
-::column::scroll-marker:target-current:hover {
+::column::scroll-marker:target-current {
   view-timeline-name: --mapping, --place;
 }
 @function --initial-color() returns type(black | white | transparent) {
