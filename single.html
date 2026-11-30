@@ -251,7 +251,7 @@ body::after {
 }
 ::column::scroll-marker:hover { --hint-alpha: 50% }
 ::column::scroll-marker:hover:active { --hint-alpha: 80% }
-::column::scroll-marker:target-current:hover { --is-human-picked: 1 }
+::column::scroll-marker:target-current { --is-human-picked: 1 }
 @function --row() returns <integer> {
   result: calc(if(
     style(--id: 0): 0;

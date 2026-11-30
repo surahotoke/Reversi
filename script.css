@@ -186,7 +186,7 @@ body::after {
   scroll-timeline: --count-self x, var(--count-name) x;
   view-timeline-name: --mapping, if(style(--is-pressing: 1): --place; else: none);
 }
-::column::scroll-marker:target-current:hover { --is-human-picked: 1 }
+::column::scroll-marker:target-current { --is-human-picked: 1 }
 @function --initial-color() returns type(black | white | transparent) {
   result: if(
     style(
