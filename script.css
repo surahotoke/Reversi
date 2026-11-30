@@ -187,7 +187,7 @@ body::after {
   scroll-timeline: --count-self x, var(--count-name) x;
   view-timeline-name: --mapping, if(style(--is-pressing: 1): --place; else: none);
 }
-::column::scroll-marker:target-current:hover { --is-human-picked: 1 }
+::column::scroll-marker:target-current { --is-human-picked: 1 }
 @container style(--phase: setup) {
   ::column::scroll-marker { interactivity: inert }
 }
