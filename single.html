@@ -16,13 +16,14 @@ html {
   timeline-scope: --score, --cpu-black, --cpu-white;
   animation: score linear, cpu-black both, cpu-white both;
   animation-timeline: --score, --cpu-black, --cpu-white;
-  animation-range: -100% calc(65536px - 100%), normal, normal;
-  --has-moves: --digit(var(--score), 1, 2);
-  --is-passes-odd: --digit(var(--score), 2, 2);
-  --is-after-pass: --digit(var(--score), 4, 2);
-  --stones: --digit(var(--score), 8, 65);
-  --black: --digit(var(--score), 520, 65);
+  animation-range: -100% calc(4194304px - 100%), normal, normal;
+  --is-passes-odd: --digit(var(--score), 1, 2);
+  --is-after-pass: --digit(var(--score), 2, 2);
+  --stones: --digit(var(--score), 4, 65);
+  --black: --digit(var(--score), 260, 65);
   --white: calc(var(--stones) - var(--black));
+  --moves: --digit(var(--score), 16900, 129);
+  --has-moves: sign(var(--moves));
   --player: if(
     style(mod(var(--stones) + var(--is-passes-odd), 2) = 0): black;
     else: white;
@@ -39,6 +40,7 @@ html {
     style((--player: white) and (--is-cpu-white: 1)): cpu;
     else: human;
   );
+  --random-move: random(--move-random-key(), 1, var(--moves), 1);
 }
 html::before, html::after {
   position: absolute;
@@ -81,14 +83,15 @@ body {
   scroll-marker-group: before;
   counter-reset:
     moves passes last-pass stones black white
+    pick calc(1 - var(--random-move))
     a↔1 a↔2 a↔3 a↔4 a↔5 a↔6 a↔7 a↔8
     a↕1 a↕2 a↕3 a↕4 a↕5 a↕6 a↕7 a↕8
-    a⤡1 a⤡2 a⤡3 a⤡4 a⤡5 a⤡6 a⤡7 a⤡8 a⤡9 a⤡10 a⤡11 a⤡12 a⤡13 a⤡14 a⤡15
-    a⤢1 a⤢2 a⤢3 a⤢4 a⤢5 a⤢6 a⤢7 a⤢8 a⤢9 a⤢10 a⤢11 a⤢12 a⤢13 a⤢14 a⤢15
+    --a⤡1 --a⤡2 --a⤡3 --a⤡4 --a⤡5 --a⤡6 --a⤡7 --a⤡8 --a⤡9 --a⤡10 --a⤡11 --a⤡12 --a⤡13 --a⤡14 --a⤡15
+    --a⤢1 --a⤢2 --a⤢3 --a⤢4 --a⤢5 --a⤢6 --a⤢7 --a⤢8 --a⤢9 --a⤢10 --a⤢11 --a⤢12 --a⤢13 --a⤢14 --a⤢15
     b↔1 b↔2 b↔3 b↔4 b↔5 b↔6 b↔7 b↔8
     b↕1 b↕2 b↕3 b↕4 b↕5 b↕6 b↕7 b↕8
-    b⤡1 b⤡2 b⤡3 b⤡4 b⤡5 b⤡6 b⤡7 b⤡8 b⤡9 b⤡10 b⤡11 b⤡12 b⤡13 b⤡14 b⤡15
-    b⤢1 b⤢2 b⤢3 b⤢4 b⤢5 b⤢6 b⤢7 b⤢8 b⤢9 b⤢10 b⤢11 b⤢12 b⤢13 b⤢14 b⤢15;
+    --b⤡1 --b⤡2 --b⤡3 --b⤡4 --b⤡5 --b⤡6 --b⤡7 --b⤡8 --b⤡9 --b⤡10 --b⤡11 --b⤡12 --b⤡13 --b⤡14 --b⤡15
+    --b⤢1 --b⤢2 --b⤢3 --b⤢4 --b⤢5 --b⤢6 --b⤢7 --b⤢8 --b⤢9 --b⤢10 --b⤢11 --b⤢12 --b⤢13 --b⤢14 --b⤢15;
   timeline-scope: --place, --count-a, --count-b;
   animation: mapping linear reverse both, count-a linear, count-b linear;
   animation-timeline: --place, --count-a, --count-b;
@@ -119,13 +122,14 @@ body::before {
 }
 body::after {
   letter-spacing: 1px;
-  word-spacing: 519px;
+  word-spacing: 259px;
+  tab-size: 4225px;
   content:
+    counter(moves, tab4x)
     counter(black, space1x)
-    counter(stones, zero8x)
-    counter(last-pass, positive-zero4)
-    counter(passes, odd-zero2)
-    counter(moves, positive-zero1)
+    counter(stones, zero4x)
+    counter(last-pass, positive-zero2)
+    counter(passes, odd-zero1)
     / '';
   position: fixed;
   width: 0;
@@ -216,7 +220,7 @@ body::after {
       style(--square: E): var(--↔) 7 var(--↕) 7 var(--⤡) 7 var(--⤢) 7;
       style(--square: O): var(--↔) var(--↕) var(--⤡) var(--⤢);
       else:)
-    if(style(--is-valid: 1): moves; else:)
+    if(style(--is-valid: 1): moves pick; else:)
     if(style(--written-pass: passed): passes; else:)
     if(
       style(--square-color: transparent):;
@@ -228,7 +232,7 @@ body::after {
   tab-size: 4096px;
   content: if(
     style(--square: E):
-      if(style(--is-valid: 1): counter(moves, one-tab1); else:)
+      if(style(--is-valid: 1): counter(pick, one-tab1); else:)
       counter(var(--⤢), valid-space8x)
       counter(var(--⤡), valid-space1x)
       counter(var(--↕), valid-zero8x)
@@ -308,33 +312,42 @@ body::after {
 @function --⤡(--i <integer>: calc(var(--row) - var(--col) + 8)) returns <custom-ident> {
   result: if(
     style(--ab: a): if(
-      style(--i: 1): a⤡1;   style(--i: 6): a⤡6;     style(--i: 11): a⤡11;
-      style(--i: 2): a⤡2;   style(--i: 7): a⤡7;     style(--i: 12): a⤡12;
-      style(--i: 3): a⤡3;   style(--i: 8): a⤡8;     style(--i: 13): a⤡13;
-      style(--i: 4): a⤡4;   style(--i: 9): a⤡9;     style(--i: 14): a⤡14;
-      style(--i: 5): a⤡5;   style(--i: 10): a⤡10;   else: a⤡15);
+      style(--i: 1): --a⤡1;   style(--i: 6): --a⤡6;     style(--i: 11): --a⤡11;
+      style(--i: 2): --a⤡2;   style(--i: 7): --a⤡7;     style(--i: 12): --a⤡12;
+      style(--i: 3): --a⤡3;   style(--i: 8): --a⤡8;     style(--i: 13): --a⤡13;
+      style(--i: 4): --a⤡4;   style(--i: 9): --a⤡9;     style(--i: 14): --a⤡14;
+      style(--i: 5): --a⤡5;   style(--i: 10): --a⤡10;   else: --a⤡15);
     else: if(
-      style(--i: 1): b⤡1;   style(--i: 6): b⤡6;     style(--i: 11): b⤡11;
-      style(--i: 2): b⤡2;   style(--i: 7): b⤡7;     style(--i: 12): b⤡12;
-      style(--i: 3): b⤡3;   style(--i: 8): b⤡8;     style(--i: 13): b⤡13;
-      style(--i: 4): b⤡4;   style(--i: 9): b⤡9;     style(--i: 14): b⤡14;
-      style(--i: 5): b⤡5;   style(--i: 10): b⤡10;   else: b⤡15);
+      style(--i: 1): --b⤡1;   style(--i: 6): --b⤡6;     style(--i: 11): --b⤡11;
+      style(--i: 2): --b⤡2;   style(--i: 7): --b⤡7;     style(--i: 12): --b⤡12;
+      style(--i: 3): --b⤡3;   style(--i: 8): --b⤡8;     style(--i: 13): --b⤡13;
+      style(--i: 4): --b⤡4;   style(--i: 9): --b⤡9;     style(--i: 14): --b⤡14;
+      style(--i: 5): --b⤡5;   style(--i: 10): --b⤡10;   else: --b⤡15);
   );
 }
 @function --⤢(--i <integer>: calc(var(--row) + var(--col) - 1)) returns <custom-ident> {
   result: if(
     style(--ab: a): if(
-      style(--i: 1): a⤢1;   style(--i: 6): a⤢6;     style(--i: 11): a⤢11;
-      style(--i: 2): a⤢2;   style(--i: 7): a⤢7;     style(--i: 12): a⤢12;
-      style(--i: 3): a⤢3;   style(--i: 8): a⤢8;     style(--i: 13): a⤢13;
-      style(--i: 4): a⤢4;   style(--i: 9): a⤢9;     style(--i: 14): a⤢14;
-      style(--i: 5): a⤢5;   style(--i: 10): a⤢10;   else: a⤢15);
+      style(--i: 1): --a⤢1;   style(--i: 6): --a⤢6;     style(--i: 11): --a⤢11;
+      style(--i: 2): --a⤢2;   style(--i: 7): --a⤢7;     style(--i: 12): --a⤢12;
+      style(--i: 3): --a⤢3;   style(--i: 8): --a⤢8;     style(--i: 13): --a⤢13;
+      style(--i: 4): --a⤢4;   style(--i: 9): --a⤢9;     style(--i: 14): --a⤢14;
+      style(--i: 5): --a⤢5;   style(--i: 10): --a⤢10;   else: --a⤢15);
     else: if(
-      style(--i: 1): b⤢1;   style(--i: 6): b⤢6;     style(--i: 11): b⤢11;
-      style(--i: 2): b⤢2;   style(--i: 7): b⤢7;     style(--i: 12): b⤢12;
-      style(--i: 3): b⤢3;   style(--i: 8): b⤢8;     style(--i: 13): b⤢13;
-      style(--i: 4): b⤢4;   style(--i: 9): b⤢9;     style(--i: 14): b⤢14;
-      style(--i: 5): b⤢5;   style(--i: 10): b⤢10;   else: b⤢15);
+      style(--i: 1): --b⤢1;   style(--i: 6): --b⤢6;     style(--i: 11): --b⤢11;
+      style(--i: 2): --b⤢2;   style(--i: 7): --b⤢7;     style(--i: 12): --b⤢12;
+      style(--i: 3): --b⤢3;   style(--i: 8): --b⤢8;     style(--i: 13): --b⤢13;
+      style(--i: 4): --b⤢4;   style(--i: 9): --b⤢9;     style(--i: 14): --b⤢14;
+      style(--i: 5): --b⤢5;   style(--i: 10): --b⤢10;   else: --b⤢15);
+  );
+}
+@function --move-random-key(--n <integer>: calc(var(--stones) - 3)) returns <custom-ident> {
+  --cd: if(style(var(--n) <= 30): c; else: d);
+  --ab: if(style(--digit(calc(var(--n) - 1), 15, 2) = 0): a; else: b);
+  --i: calc(--digit(calc(var(--n) - 1), 1, 15) + 1);
+  result: if(
+    style(--cd: c): --⤡(var(--i));
+    else: --⤢(var(--i));
   );
 }
 @function --digit(--x <integer>, --place <integer>: 1, --base <integer>: 8) returns <integer> {
@@ -348,28 +361,26 @@ body::after {
 @function --bs(--number <number>: 1) returns <length> {
   result: calc(var(--number) * --ss(8));
 }
-@counter-style positive-zero1 {
+@counter-style odd-zero1 {
   system: cyclic;
-  symbols: '0';
+  symbols: '0' '';
+}
+@counter-style positive-zero2 {
+  system: cyclic;
+  symbols: '00';
   range: 1 infinite;
   fallback: -none;
 }
-@counter-style odd-zero2 {
-  system: cyclic;
-  symbols: '00' '';
-}
-@counter-style positive-zero4 {
-  system: cyclic;
+@counter-style zero4x {
   symbols: '0000';
-  range: 1 infinite;
-  fallback: -none;
-}
-@counter-style zero8x {
-  symbols: '00000000';
   fallback: -none;
 }
 @counter-style space1x {
   symbols: ' ';
+  fallback: -none;
+}
+@counter-style tab4x {
+  symbols: '\9\9\9\9';
   fallback: -none;
 }
 @counter-style valid-zero1x {
@@ -415,7 +426,7 @@ body::after {
   to { --count-b: 8192 }
 }
 @keyframes score {
-  to { --score: 65536 }
+  to { --score: 4194304 }
 }
 @keyframes cpu-black {
   to { --is-cpu-black: 1 }
@@ -458,6 +469,11 @@ body::after {
   inherits: false;
   initial-value: 0;
 }
+@property --has-moves {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
 @property --player {
   syntax: 'black | white';
   inherits: true;
@@ -477,6 +493,11 @@ body::after {
   syntax: 'none | black | white';
   inherits: true;
   initial-value: none;
+}
+@property --random-move {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 1;
 }
 @property --ab {
   syntax: 'a | b';
