@@ -16,13 +16,15 @@ html {
   timeline-scope: --score, --cpu-black, --cpu-white;
   animation: score linear, cpu-black both, cpu-white both;
   animation-timeline: --score, --cpu-black, --cpu-white;
-  animation-range: -100% calc(4194304px - 100%), normal, normal;
+  animation-range: -100% calc(16777216px - 100%), normal, normal;
   --is-passes-odd: --digit(var(--score), 1, 2);
   --is-after-pass: --digit(var(--score), 2, 2);
-  --stones: --digit(var(--score), 4, 65);
-  --black: --digit(var(--score), 260, 65);
+  --has-corner-moves: --digit(var(--score), 4, 2);
+  --has-normal-moves: --digit(var(--score), 8, 2);
+  --stones: --digit(var(--score), 16, 65);
+  --black: --digit(var(--score), 1040, 65);
   --white: calc(var(--stones) - var(--black));
-  --moves: --digit(var(--score), 16900, 129);
+  --moves: --digit(var(--score), 67600, 129);
   --has-moves: sign(var(--moves));
   --player: if(
     style(mod(var(--stones) + var(--is-passes-odd), 2) = 0): black;
@@ -39,6 +41,11 @@ html {
     style((--player: black) and (--is-cpu-black: 1)): cpu;
     style((--player: white) and (--is-cpu-white: 1)): cpu;
     else: human;
+  );
+  --pick-type: if(
+    style(--has-corner-moves: 1): corner;
+    style(--has-normal-moves: 1): normal;
+    else: adjacent;
   );
   --random-move: random(--move-random-key(), 1, var(--moves), 1);
 }
@@ -82,7 +89,7 @@ body {
   columns: 128;
   scroll-marker-group: before;
   counter-reset:
-    moves passes last-pass stones black white
+    moves passes last-pass corner normal stones black white
     pick calc(1 - var(--random-move))
     a↔1 a↔2 a↔3 a↔4 a↔5 a↔6 a↔7 a↔8
     a↕1 a↕2 a↕3 a↕4 a↕5 a↕6 a↕7 a↕8
@@ -122,12 +129,14 @@ body::before {
 }
 body::after {
   letter-spacing: 1px;
-  word-spacing: 259px;
+  word-spacing: 1039px;
   tab-size: 4225px;
   content:
-    counter(moves, tab4x)
+    counter(moves, tab16x)
     counter(black, space1x)
-    counter(stones, zero4x)
+    counter(stones, zero16x)
+    counter(normal, positive-zero8)
+    counter(corner, positive-zero4)
     counter(last-pass, positive-zero2)
     counter(passes, odd-zero1)
     / '';
@@ -170,6 +179,15 @@ body::after {
   --ab: if(style(var(--id) <= 64): a; else: b);
   --row: --row();
   --col: --col();
+  --type: if(
+    style(
+      ((--row: 1) or (--row: 8)) and
+      ((--col: 1) or (--col: 8))): corner;
+    style(
+      ((var(--row) <= 2) or (7 <= var(--row))) and
+      ((var(--col) <= 2) or (7 <= var(--col)))): adjacent;
+    else: normal;
+  );
   --Δ↓: calc(var(--row) - var(--place-row));
   --Δ→: calc(var(--col) - var(--place-col));
   --is-writing-color: if(
@@ -220,7 +238,8 @@ body::after {
       style(--square: E): var(--↔) 7 var(--↕) 7 var(--⤡) 7 var(--⤢) 7;
       style(--square: O): var(--↔) var(--↕) var(--⤡) var(--⤢);
       else:)
-    if(style(--is-valid: 1): moves pick; else:)
+    if(style(--is-valid: 1): var(--type); else:)
+    if(style((--is-valid: 1) and (--type: var(--pick-type))): moves pick; else:)
     if(style(--written-pass: passed): passes; else:)
     if(
       style(--square-color: transparent):;
@@ -232,7 +251,7 @@ body::after {
   tab-size: 4096px;
   content: if(
     style(--square: E):
-      if(style(--is-valid: 1): counter(pick, one-tab1); else:)
+      if(style((--is-valid: 1) and (--type: var(--pick-type))): counter(pick, one-tab1); else:)
       counter(var(--⤢), valid-space8x)
       counter(var(--⤡), valid-space1x)
       counter(var(--↕), valid-zero8x)
@@ -371,16 +390,28 @@ body::after {
   range: 1 infinite;
   fallback: -none;
 }
-@counter-style zero4x {
+@counter-style positive-zero4 {
+  system: cyclic;
   symbols: '0000';
+  range: 1 infinite;
+  fallback: -none;
+}
+@counter-style positive-zero8 {
+  system: cyclic;
+  symbols: '00000000';
+  range: 1 infinite;
+  fallback: -none;
+}
+@counter-style zero16x {
+  symbols: '0000000000000000';
   fallback: -none;
 }
 @counter-style space1x {
   symbols: ' ';
   fallback: -none;
 }
-@counter-style tab4x {
-  symbols: '\9\9\9\9';
+@counter-style tab16x {
+  symbols: '\9\9\9\9\9\9\9\9\9\9\9\9\9\9\9\9';
   fallback: -none;
 }
 @counter-style valid-zero1x {
@@ -426,7 +457,7 @@ body::after {
   to { --count-b: 8192 }
 }
 @keyframes score {
-  to { --score: 4194304 }
+  to { --score: 16777216 }
 }
 @keyframes cpu-black {
   to { --is-cpu-black: 1 }
@@ -494,6 +525,11 @@ body::after {
   inherits: true;
   initial-value: none;
 }
+@property --pick-type {
+  syntax: 'normal | corner | adjacent';
+  inherits: true;
+  initial-value: normal;
+}
 @property --random-move {
   syntax: '<integer>';
   inherits: true;
@@ -523,6 +559,11 @@ body::after {
   syntax: '<integer>';
   inherits: false;
   initial-value: 0;
+}
+@property --type {
+  syntax: 'normal | corner | adjacent';
+  inherits: false;
+  initial-value: normal;
 }
 @property --written-color {
   syntax: 'none | black | white';
