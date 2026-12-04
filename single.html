@@ -18,7 +18,7 @@ html {
   timeline-scope: --score;
   animation: score linear, cpu-black both, cpu-white both;
   animation-timeline: --score, scroll(x), scroll(y);
-  animation-range: -100% calc(16777216px - 100%), normal, normal;
+  animation-range: -100% calc(4194304px - 100%), normal, normal;
   --is-passes-odd: --digit(var(--score), 1, 2);
   --is-after-pass: --digit(var(--score), 2, 2);
   --has-corner-moves: --digit(var(--score), 4, 2);
@@ -26,7 +26,7 @@ html {
   --stones: --digit(var(--score), 16, 65);
   --black: --digit(var(--score), 1040, 65);
   --white: calc(var(--stones) - var(--black));
-  --moves: --digit(var(--score), 67600, 129);
+  --moves: --digit(var(--score), 67600, 46); /* --moves is at most 45 */
   --has-moves: sign(var(--moves));
   --player: if(
     style(mod(var(--stones) + var(--is-passes-odd), 2) = 0): black;
@@ -490,7 +490,7 @@ body::after {
   symbols: '';
 }
 @keyframes score {
-  to { --score: 16777216 }
+  to { --score: 4194304 }
 }
 @keyframes cpu-black {
   to { --is-cpu-black: 1 }
