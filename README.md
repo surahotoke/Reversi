@@ -2,6 +2,8 @@
 
 Reversi written entirely in CSS, with a computer opponent. Minimal HTML, zero JavaScript.
 
+<img width="360" alt="Playing against the computer" src="https://github.com/user-attachments/assets/01434701-88ad-4111-8236-a3e39c4d1102">
+
 **[Play it here](https://surahotoke.github.io/Reversi)** (requires Chrome 157 or later)
 
 ## Files
