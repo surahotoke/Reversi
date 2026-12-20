@@ -12,12 +12,14 @@
   --status-starting-transition: opacity 400ms 900ms;
   --mode-starting-transition: clip-path 200ms ease-out 1000ms;
   --square-starting-transition: opacity 600ms ease-in 1100ms;
+  --timer-starting-transition: translate 600ms ease-out 1100ms, opacity 600ms ease-out 1100ms;
   @starting-style {
     &::before { opacity: 0; scale: 1.2 } /* title */
     ::scroll-marker-group { clip-path: inset(50% 0); opacity: 0 } /* board */
     &::after { opacity: 0 } /* status */
     &::scroll-button(*) { clip-path: inset(0 100% 0 0) } /* mode */
     ::column::scroll-marker { opacity: 0 } /* square */
+    ::scroll-button(up) { translate: 0 100%; opacity: 0 } /* timer */
   }
   @media (prefers-reduced-motion) {
     --title-starting-transition: -none;
@@ -25,6 +27,7 @@
     --status-starting-transition: -none;
     --mode-starting-transition: -none;
     --square-starting-transition: -none;
+    --timer-starting-transition: -none;
     ::column::scroll-marker { --flip-transition-progress: initial }
   }
 }
@@ -68,6 +71,15 @@ html::after {
   text-align: center;
   max-width: calc-size(stretch, size - 2.4rem);
   text-fit: shrink per-line-all;
+}
+:where(body)::scroll-button(up) { all: unset }
+body::scroll-button(up) {
+  position: absolute;
+  position-anchor: --board;
+  position-area: top center;
+  right: --ss(28);
+  z-index: -1;
+  transition: var(--timer-starting-transition);
 }
 ::scroll-marker-group, ::column::scroll-marker { forced-color-adjust: none }
 ::scroll-marker-group {

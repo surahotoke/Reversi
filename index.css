@@ -14,6 +14,7 @@ body {
   columns: 128;
   scroll-marker-group: before;
 }
+body::scroll-button(up) { content: '00:00' }
 body::before {
   content: '';
   display: block;
