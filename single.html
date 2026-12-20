@@ -13,6 +13,7 @@
   --square-border: max(1px, round(--ss(3), 1px)) #222;
   --black-stone-color: #222;
   --white-stone-color: #eed;
+  --focus-color: gold;
   color: light-dark(#222, #ddd);
   --black-symbol: '●';
   --white-symbol: '○';
@@ -311,6 +312,10 @@ body::after {
 }
 ::column::scroll-marker:hover { --hint-ratio: 50% }
 ::column::scroll-marker:hover:active { --hint-ratio: 80% }
+::column::scroll-marker:focus-visible {
+  outline: solid --ss(6) var(--focus-color);
+  outline-offset: --ss(-10);
+}
 ::column::scroll-marker:target-current { --is-human-picked: 1 }
 @media (prefers-reduced-motion) {
   ::column::scroll-marker { --flip-transition-progress: initial }
