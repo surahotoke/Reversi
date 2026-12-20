@@ -152,7 +152,8 @@ body::after {
   --written-pass: if(style(--is-writing-pass: 1): passed);
   transition:
     if(style(--is-writing-color: 1): -none; else: --written-color 0s 9e9s allow-discrete),
-    --written-pass 0s if(style(--is-writing-pass: 1): 1s; else: 9e9s) allow-discrete;
+    --written-pass 0s if(style(--is-writing-pass: 1): 1s; else: 9e9s) allow-discrete,
+    if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms);
   --is-valid: sign(--digit(var(--count-self), 1, 4096));
   --is-cpu-picked: --digit(var(--count-self), 4096, 2);
   --square-color: if(

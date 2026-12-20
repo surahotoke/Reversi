@@ -75,10 +75,16 @@ html::after {
   view-timeline: --mapping x calc(50% - --bs(50));
   --row: --row();
   --col: --col();
+  --flip-transition-progress: if(style(--is-writing-color: 1): 0%);
+  transition: if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms);
   background: --stone-image(), --hint-image();
+  scale: --flip-transition(1.1, 1);
 }
 ::column::scroll-marker:hover { --hint-ratio: 50% }
 ::column::scroll-marker:hover:active { --hint-ratio: 80% }
+@media (prefers-reduced-motion) {
+  ::column::scroll-marker { --flip-transition-progress: initial }
+}
 @container style(--phase: setup) {
   html::scroll-button(*) {
     width: 9.6ch;
@@ -112,6 +118,12 @@ html::after {
     else: 8 - --digit(calc(var(--id) - 1));
   ));
 }
+@function --flip-p() returns <number> {
+  result: calc(var(--flip-transition-progress)/100%);
+}
+@function --flip-transition(--from: 0, --to: 1, --timing-function <number>: --flip-p()) {
+  result: calc(var(--from) + (var(--to) - var(--from)) * var(--timing-function));
+}
 @function --stone-color(--stone <color>) returns <color> {
   result: if(
     style(--stone: black): var(--black-stone-color);
@@ -119,12 +131,16 @@ html::after {
   );
 }
 @function --stone-image(--stone type(black | white | transparent): var(--square-color, transparent)) returns type(<image> | none) {
-  --base-color: --stone-color(var(--stone));
+  --width: --flip-transition(--ss(4), --ss(32), progress(cos(--flip-p()*1turn), -1, 1));
+  --base-color: --stone-color(if(
+    style(--flip-p() < .5): contrast-color(var(--stone));
+    else: var(--stone);
+  ));
   --center-color: oklch(from var(--base-color) calc(l - .12) c h);
   --edge-color: oklch(from var(--base-color) calc(l - .2) c h);
   result: if(
     style(--stone: transparent): none;
-    else: radial-gradient(--ss(32), var(--center-color) 32%, var(--base-color) 72%, var(--edge-color) 100%, transparent 0);
+    else: radial-gradient(var(--width) --ss(32), var(--center-color) 32%, var(--base-color) 72%, var(--edge-color) 100%, transparent 0);
   );
 }
 @function --hint-image(--base-color <color>: var(--player)) returns type(<image> | none) {
@@ -155,6 +171,11 @@ html::after {
   syntax: '<integer>';
   inherits: true;
   initial-value: 0;
+}
+@property --flip-transition-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
 }
 @property --phase {
   syntax: 'setup | play';
