@@ -28,7 +28,7 @@ html {
   );
   --game-state: if(
     style(--phase: setup): none;
-    style(--stones: 0): none;
+    style(--stones: 0): initializing;
     style(min(var(--black), var(--white)) = 0): over;
     style(--stones: 64): over;
     style(--has-moves: 1): playing;
@@ -57,6 +57,14 @@ html {
   &::scroll-button(down) { --label: var(--white-symbol) 'Player' }
   &::scroll-button(left) { --label: var(--black-symbol) 'CPU' }
   &::scroll-button(right) { --label: var(--black-symbol) 'Player' }
+}
+html::before {
+  animation: time 9e9s linear;
+  --t: round(down, var(--time));
+  counter-reset:
+    hour round(down, var(--t)/3600)
+    minute --digit(var(--t), 60, 60)
+    second --digit(var(--t), 1, 60);
 }
 html::after {
   transition: --game-state 0s .2s allow-discrete, var(--status-starting-transition);
@@ -105,6 +113,10 @@ body {
     style(--player-type: cpu): --cpu-player 0s .5s allow-discrete;
     else: none;
   );
+  &::scroll-button(up) {
+    interactivity: inert;
+    content: counter(hour, positive-decimal) counter(hour, positive-colon1) counter(minute, decimal-leading-zero) ':' counter(second, decimal-leading-zero);
+  }
 }
 body::after {
   letter-spacing: 1px;
@@ -230,12 +242,18 @@ body::after {
 }
 ::column::scroll-marker:target-current { --is-human-picked: 1 }
 @container style(--phase: setup) {
+  html::before { animation-play-state: paused }
   ::column::scroll-marker { interactivity: inert }
 }
 @container style(--phase: play) {
   html::scroll-button(*) { interactivity: inert }
 }
+@container style(--game-state: initializing) {
+  html::before { animation: none }
+  html::after { transition: none }
+}
 @container style(--game-state: over) {
+  html::before { animation-play-state: paused }
   body:active { display: inline; transition: display 0s .4s allow-discrete }
 }
 @function --initial-color() returns type(black | white | transparent) {
@@ -377,6 +395,17 @@ body::after {
   symbols: '\9';
   fallback: -none;
 }
+@counter-style positive-decimal {
+  system: extends decimal;
+  range: 1 infinite;
+  fallback: -none;
+}
+@counter-style positive-colon1 {
+  system: cyclic;
+  symbols: ':';
+  range: 1 infinite;
+  fallback: -none;
+}
 @counter-style -none {
   system: cyclic;
   symbols: '';
@@ -398,6 +427,9 @@ body::after {
 }
 @keyframes count-self {
   to { --count-self: 8192 }
+}
+@keyframes time {
+  to { --time: 9e9 }
 }
 @property --score {
   syntax: '<integer>';
@@ -427,6 +459,11 @@ body::after {
 @property --count-self {
   syntax: '<integer>';
   inherits: true;
+  initial-value: 0;
+}
+@property --time {
+  syntax: '<number>';
+  inherits: false;
   initial-value: 0;
 }
 @property --has-moves {
@@ -465,7 +502,7 @@ body::after {
   initial-value: black;
 }
 @property --game-state {
-  syntax: 'none | playing | passing | over';
+  syntax: 'none | initializing | playing | passing | over';
   inherits: true;
   initial-value: none;
 }

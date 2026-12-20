@@ -28,12 +28,14 @@
   --status-starting-transition: opacity 400ms 900ms;
   --mode-starting-transition: clip-path 200ms ease-out 1000ms;
   --square-starting-transition: opacity 600ms ease-in 1100ms;
+  --timer-starting-transition: translate 600ms ease-out 1100ms, opacity 600ms ease-out 1100ms;
   @starting-style {
     &::before { opacity: 0; scale: 1.2 } /* title */
     ::scroll-marker-group { clip-path: inset(50% 0); opacity: 0 } /* board */
     &::after { opacity: 0 } /* status */
     &::scroll-button(*) { clip-path: inset(0 100% 0 0) } /* mode */
     ::column::scroll-marker { opacity: 0 } /* square */
+    ::scroll-button(up) { translate: 0 100%; opacity: 0 } /* timer */
   }
   @media (prefers-reduced-motion) {
     --title-starting-transition: -none;
@@ -41,6 +43,7 @@
     --status-starting-transition: -none;
     --mode-starting-transition: -none;
     --square-starting-transition: -none;
+    --timer-starting-transition: -none;
     ::column::scroll-marker { --flip-transition-progress: initial }
   }
   ::scroll-marker-group, ::column::scroll-marker { forced-color-adjust: none }
@@ -70,7 +73,7 @@ html {
   );
   --game-state: if(
     style(--phase: setup): none;
-    style(--stones: 0): none;
+    style(--stones: 0): initializing;
     style(min(var(--black), var(--white)) = 0): over;
     style(--stones: 64): over;
     style(--has-moves: 1): playing;
@@ -125,6 +128,12 @@ html::before {
   font: bold 2.5rem serif;
   text-shadow: 0 .04em .08em light-dark(#0006, #fff6);
   transition: var(--title-starting-transition);
+  animation: time 9e9s linear;
+  --t: round(down, var(--time));
+  counter-reset:
+    hour round(down, var(--t)/3600)
+    minute --digit(var(--t), 60, 60)
+    second --digit(var(--t), 1, 60);
 }
 html::after {
   anchor-name: --status;
@@ -184,6 +193,17 @@ body {
     style(--player-type: cpu): --cpu-player 0s .5s allow-discrete;
     else: none;
   );
+  &::scroll-button(up) {
+    all: unset;
+    interactivity: inert;
+    content: counter(hour, positive-decimal) counter(hour, positive-colon1) counter(minute, decimal-leading-zero) ':' counter(second, decimal-leading-zero);
+    position: absolute;
+    position-anchor: --board;
+    position-area: top center;
+    right: --ss(28);
+    z-index: -1;
+    transition: var(--timer-starting-transition);
+  }
 }
 body::before {
   content: '';
@@ -350,6 +370,7 @@ body::after {
 }
 ::column::scroll-marker:target-current { --is-human-picked: 1 }
 @container style(--phase: setup) {
+  html::before { animation-play-state: paused }
   html::scroll-button(*) {
     width: 9.6ch;
     text-align-last: justify;
@@ -371,7 +392,12 @@ body::after {
   ::scroll-marker-group { box-shadow: 0 0 --ss(16) #fff6 }
   ::column::scroll-marker { --square-starting-transition: -none }
 }
+@container style(--game-state: initializing) {
+  html::before { animation: none }
+  html::after { transition: none }
+}
 @container style(--game-state: over) {
+  html::before { animation-play-state: paused }
   body:active { display: inline; transition: display 0s .4s allow-discrete }
   ::scroll-marker-group { cursor: pointer }
   :active::scroll-marker-group { --replay-transition-progress: 100%; transition: --replay-transition-progress 350ms ease-out }
@@ -574,6 +600,17 @@ body::after {
   symbols: '\9';
   fallback: -none;
 }
+@counter-style positive-decimal {
+  system: extends decimal;
+  range: 1 infinite;
+  fallback: -none;
+}
+@counter-style positive-colon1 {
+  system: cyclic;
+  symbols: ':';
+  range: 1 infinite;
+  fallback: -none;
+}
 @counter-style -none {
   system: cyclic;
   symbols: '';
@@ -599,6 +636,9 @@ body::after {
 }
 @keyframes count-self {
   to { --count-self: 8192 }
+}
+@keyframes time {
+  to { --time: 9e9 }
 }
 @property --score {
   syntax: '<integer>';
@@ -633,6 +673,11 @@ body::after {
 @property --count-self {
   syntax: '<integer>';
   inherits: true;
+  initial-value: 0;
+}
+@property --time {
+  syntax: '<number>';
+  inherits: false;
   initial-value: 0;
 }
 @property --flip-transition-progress {
@@ -686,7 +731,7 @@ body::after {
   initial-value: black;
 }
 @property --game-state {
-  syntax: 'none | playing | passing | over';
+  syntax: 'none | initializing | playing | passing | over';
   inherits: true;
   initial-value: none;
 }
