@@ -129,10 +129,7 @@ html::after {
 }
 @container style(--phase: play) {
   &::scroll-button(*) { all: unset }
-  html::scroll-button(*) {
-    bottom: 0;
-    font-size: 1.3rem;
-  }
+  html::scroll-button(*) { font-size: 1.3rem }
   ::scroll-marker-group { --backlight: 0 0 --ss(16) #fff6 }
 }
 @function --row() returns <integer> {

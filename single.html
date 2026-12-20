@@ -87,10 +87,8 @@ html {
   );
   --cpu-picked-index: random(--move-random-key(), 1, var(--moves), 1);
   transition: --phase 0s 9e9s allow-discrete;
-  &:has(:active) {
-    --phase: play;
-    transition: none;
-  }
+  &:active { transition: none }
+  &:has(:active) { --phase: play }
   &::scroll-button(*) {
     box-sizing: content-box;
     content: var(--label) if(style(--phase: setup): ' ⇄'; else:);
@@ -131,8 +129,10 @@ html::after {
     style(--game-state: passing): 'pass...';
     style(--game-state: over): counter(result, var(--result-symbols)) ' ' counter(black) ' - ' counter(white);
     else: var(--black-symbol) counter(black) '\9' var(--white-symbol) counter(white);
-  ) '\Avs'
-  if(style(--phase: setup): '\ASwitch modes, then click the board to start!'; else:);
+  ) '\Avs\A' if(
+    style(--phase: setup): 'Switch modes, then click the board to start!';
+    else: 'Click outside the board to pause.';
+  );
   position-area: bottom;
   white-space: pre;
   tab-size: --bs(60);
@@ -359,7 +359,6 @@ body::after {
   &::scroll-button(*) { all: unset }
   html::scroll-button(*) {
     interactivity: inert;
-    bottom: 0;
     font-size: 1.3rem;
   }
   ::scroll-marker-group { --backlight: 0 0 --ss(16) #fff6 }
