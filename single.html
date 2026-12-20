@@ -7,8 +7,12 @@
 <style>
 :root {
   --square-size: round(min(11dvw, 8.2dvh), 1px);
-  --square-border: max(1px, round(--ss(3), 1px)) black;
+  --board-border: --ss(15) #111;
   --board-color: green;
+  --square-border: max(1px, round(--ss(3), 1px)) #222;
+  --black-stone-color: #222;
+  --white-stone-color: #eed;
+  color: #222;
 }
 html, body { overflow: hidden }
 html {
@@ -83,7 +87,8 @@ html::before, html::after {
 html::before {
   content: 'Reversi';
   position-area: top;
-  font-size: 2.5rem;
+  font: bold 2.5rem serif;
+  text-shadow: 0 .04em .08em #0006;
 }
 html::after {
   anchor-name: --status;
@@ -174,9 +179,10 @@ body::after {
   margin-inline: auto;
   width: --bs(100);
   height: --bs(100);
-  border: solid --ss(15);
+  border: solid var(--board-border);
   border-radius: --ss(21);
   background: var(--board-color);
+  box-shadow: inset 0 0 --bs(60) #0008;
   display: flex;
   transition: filter 300ms;
 }
@@ -190,7 +196,9 @@ body::after {
   width: 0;
   height: 0;
   padding: --ss(50);
-  box-shadow: inset 0 0 0 var(--square-border);
+  box-shadow:
+    inset 0 0 0 var(--square-border),
+    inset 0 0 --ss(12) #fff2;
   border-radius: --ss(6);
   translate: calc((--col() - var(--id)) * --ss(100)) calc((--row() - 1) * --ss(100));
   overflow: hidden;
@@ -229,17 +237,11 @@ body::after {
     --written-pass 0s if(style(--is-writing-pass: 1): 1s; else: 9e9s) allow-discrete;
   --is-valid: sign(--digit(var(--count-self), 1, 4096));
   --is-cpu-picked: --digit(var(--count-self), 4096, 2);
-  --hint-color: if(
-    style(--is-valid: 1): color-mix(var(--player) var(--hint-ratio, 20%), var(--board-color));
-    else: transparent;
-  );
   --square-color: if(
     style(--written-color: none): --initial-color();
     else: var(--written-color);
   );
-  background:
-    radial-gradient(var(--square-color) --ss(32), transparent 0),
-    radial-gradient(var(--hint-color) --ss(12), transparent 0);
+  background: --stone-image(), --hint-image();
   interactivity: if(style((--is-valid: 0) or (--player-type: cpu)): inert);
   --↔: --↔();
   --↕: --↕();
@@ -308,10 +310,7 @@ body::after {
     filter: brightness(36%) blur(2px);
   }
   :hover::scroll-marker-group { filter: brightness(68%) blur(1px) }
-  ::column::scroll-marker {
-    interactivity: inert;
-    --hint-color: transparent;
-  }
+  ::column::scroll-marker { interactivity: inert }
 }
 @container style(--phase: play) {
   &::scroll-button(*) { all: unset }
@@ -334,6 +333,30 @@ body::after {
     style(var(--id) <= 64): 1 + --digit(calc(var(--id) - 1));
     else: 8 - --digit(calc(var(--id) - 1));
   ));
+}
+@function --stone-color(--stone <color>) returns <color> {
+  result: if(
+    style(--stone: black): var(--black-stone-color);
+    else: var(--white-stone-color);
+  );
+}
+@function --stone-image(--stone type(black | white | transparent): var(--square-color)) returns type(<image> | none) {
+  --base-color: --stone-color(var(--stone));
+  --center-color: oklch(from var(--base-color) calc(l - .12) c h);
+  --edge-color: oklch(from var(--base-color) calc(l - .2) c h);
+  result: if(
+    style(--stone: transparent): none;
+    else: radial-gradient(--ss(32), var(--center-color) 32%, var(--base-color) 72%, var(--edge-color) 100%, transparent 0);
+  );
+}
+@function --hint-image(--base-color <color>: var(--player)) returns type(<image> | none) {
+  --center-color: color-mix(var(--base-color) var(--hint-ratio, 20%), var(--board-color));
+  --edge-color: color-mix(var(--base-color) 50%, var(--board-color));
+  result: if(
+    style(--phase: setup): none;
+    style(--is-valid: 1): radial-gradient(var(--center-color), var(--edge-color) --ss(12), transparent 0);
+    else: none;
+  );
 }
 @function --initial-color() returns type(black | white | transparent) {
   result: if(
