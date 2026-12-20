@@ -3,16 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Reversi</title>
 <style>
 :root {
   --square-size: round(min(11dvw, 8.2dvh), 1px);
-  --board-border: --ss(15) #111;
+  --board-border: --ss(15) light-dark(#111, #222);
   --board-color: green;
   --square-border: max(1px, round(--ss(3), 1px)) #222;
   --black-stone-color: #222;
   --white-stone-color: #eed;
-  color: #222;
+  color: light-dark(#222, #ddd);
+  --black-symbol: '●';
+  --white-symbol: '○';
+  --result-symbols: symbols('●WIN' 'DRAW' '○WIN');
+  @media (prefers-color-scheme: dark) {
+    --black-symbol: '○';
+    --white-symbol: '●';
+    --result-symbols: symbols('○WIN' 'DRAW' '●WIN');
+  }
 }
 html, body { overflow: hidden }
 html {
@@ -75,10 +84,10 @@ html {
   &::scroll-button(*):disabled { visibility: hidden }
   &::scroll-button(up), &::scroll-button(down) { translate: calc(50% + 1.6rem) }
   &::scroll-button(left), &::scroll-button(right) { translate: calc(-50% - 1.6rem) }
-  &::scroll-button(up) { --label: '○CPU' }
-  &::scroll-button(down) { --label: '○Player' }
-  &::scroll-button(left) { --label: '●CPU' }
-  &::scroll-button(right) { --label: '●Player' }
+  &::scroll-button(up) { --label: var(--white-symbol) 'CPU' }
+  &::scroll-button(down) { --label: var(--white-symbol) 'Player' }
+  &::scroll-button(left) { --label: var(--black-symbol) 'CPU' }
+  &::scroll-button(right) { --label: var(--black-symbol) 'Player' }
 }
 html::before, html::after {
   position: absolute;
@@ -88,7 +97,7 @@ html::before {
   content: 'Reversi';
   position-area: top;
   font: bold 2.5rem serif;
-  text-shadow: 0 .04em .08em #0006;
+  text-shadow: 0 .04em .08em light-dark(#0006, #fff6);
 }
 html::after {
   anchor-name: --status;
@@ -96,8 +105,8 @@ html::after {
   counter-reset: result calc(2 + sign(var(--white) - var(--black)));
   content: if(
     style(--game-state: passing): 'pass...';
-    style(--game-state: over): counter(result, symbols('●WIN' 'DRAW' '○WIN')) ' ' counter(black) ' - ' counter(white);
-    else: '●' counter(black) '\9○' counter(white);
+    style(--game-state: over): counter(result, var(--result-symbols)) ' ' counter(black) ' - ' counter(white);
+    else: var(--black-symbol) counter(black) '\9' var(--white-symbol) counter(white);
   ) '\Avs'
   if(style(--phase: setup): '\ASwitch modes, then click the board to start!'; else:);
   position-area: bottom;
@@ -173,6 +182,7 @@ body::after {
   line-height: .1px;
   scroll-timeline: --score x;
 }
+::scroll-marker-group, ::column::scroll-marker { forced-color-adjust: none }
 ::scroll-marker-group {
   anchor-name: --board;
   margin-top: --ss(160);
@@ -182,7 +192,7 @@ body::after {
   border: solid var(--board-border);
   border-radius: --ss(21);
   background: var(--board-color);
-  box-shadow: inset 0 0 --bs(60) #0008;
+  box-shadow: inset 0 0 --bs(60) #0008, var(--backlight, 0 0);
   display: flex;
   transition: filter 300ms;
 }
@@ -325,6 +335,7 @@ body::after {
     bottom: 0;
     font-size: 1.3rem;
   }
+  ::scroll-marker-group { --backlight: 0 0 --ss(16) #fff6 }
 }
 @function --row() returns <integer> {
   result: calc(if(

@@ -1,3 +1,13 @@
+:root {
+  --black-symbol: '●';
+  --white-symbol: '○';
+  --result-symbols: symbols('●WIN' 'DRAW' '○WIN');
+  @media (prefers-color-scheme: dark) {
+    --black-symbol: '○';
+    --white-symbol: '●';
+    --result-symbols: symbols('○WIN' 'DRAW' '●WIN');
+  }
+}
 html {
   timeline-scope: --score;
   animation: score linear, cpu-black both, cpu-white both;
@@ -42,18 +52,18 @@ html {
     transition: none;
   }
   &::scroll-button(*) { content: var(--label) if(style(--phase: setup): ' ⇄'; else:) }
-  &::scroll-button(up) { --label: '○CPU' }
-  &::scroll-button(down) { --label: '○Player' }
-  &::scroll-button(left) { --label: '●CPU' }
-  &::scroll-button(right) { --label: '●Player' }
+  &::scroll-button(up) { --label: var(--white-symbol) 'CPU' }
+  &::scroll-button(down) { --label: var(--white-symbol) 'Player' }
+  &::scroll-button(left) { --label: var(--black-symbol) 'CPU' }
+  &::scroll-button(right) { --label: var(--black-symbol) 'Player' }
 }
 html::after {
   transition: --game-state 0s .2s allow-discrete;
   counter-reset: result calc(2 + sign(var(--white) - var(--black)));
   content: if(
     style(--game-state: passing): 'pass...';
-    style(--game-state: over): counter(result, symbols('●WIN' 'DRAW' '○WIN')) ' ' counter(black) ' - ' counter(white);
-    else: '●' counter(black) '\9○' counter(white);
+    style(--game-state: over): counter(result, var(--result-symbols)) ' ' counter(black) ' - ' counter(white);
+    else: var(--black-symbol) counter(black) '\9' var(--white-symbol) counter(white);
   ) '\Avs'
   if(style(--phase: setup): '\ASwitch modes, then click the board to start!'; else:);
 }

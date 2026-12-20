@@ -1,11 +1,11 @@
 :root {
   --square-size: round(min(11dvw, 8.2dvh), 1px);
-  --board-border: --ss(15) #111;
+  --board-border: --ss(15) light-dark(#111, #222);
   --board-color: green;
   --square-border: max(1px, round(--ss(3), 1px)) #222;
   --black-stone-color: #222;
   --white-stone-color: #eed;
-  color: #222;
+  color: light-dark(#222, #ddd);
 }
 html {
   font-size: --ss(35);
@@ -32,7 +32,7 @@ html::before, html::after {
 html::before {
   position-area: top;
   font: bold 2.5rem serif;
-  text-shadow: 0 .04em .08em #0006;
+  text-shadow: 0 .04em .08em light-dark(#0006, #fff6);
 }
 html::after {
   anchor-name: --status;
@@ -44,6 +44,7 @@ html::after {
   max-width: calc-size(stretch, size - 2.4rem);
   text-fit: shrink per-line-all;
 }
+::scroll-marker-group, ::column::scroll-marker { forced-color-adjust: none }
 ::scroll-marker-group {
   anchor-name: --board;
   margin-top: --ss(160);
@@ -53,7 +54,7 @@ html::after {
   border: solid var(--board-border);
   border-radius: --ss(21);
   background: var(--board-color);
-  box-shadow: inset 0 0 --bs(60) #0008;
+  box-shadow: inset 0 0 --bs(60) #0008, var(--backlight, 0 0);
   display: flex;
   transition: filter 300ms;
 }
@@ -103,6 +104,7 @@ html::after {
     bottom: 0;
     font-size: 1.3rem;
   }
+  ::scroll-marker-group { --backlight: 0 0 --ss(16) #fff6 }
 }
 @function --row() returns <integer> {
   result: calc(if(
