@@ -131,6 +131,10 @@ html::after {
   &::scroll-button(*) { all: unset }
   html::scroll-button(*) { font-size: 1.3rem }
   ::scroll-marker-group { --backlight: 0 0 --ss(16) #fff6 }
+  ::column::scroll-marker { --square-starting-transition: -none }
+}
+@container style(--game-state: over) {
+  ::scroll-marker-group { cursor: pointer }
 }
 @function --row() returns <integer> {
   result: calc(if(

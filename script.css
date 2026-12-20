@@ -28,6 +28,7 @@ html {
   );
   --game-state: if(
     style(--phase: setup): none;
+    style(--stones: 0): none;
     style(--stones: 64): over;
     style(--has-moves: 1): playing;
     style(--is-after-pass: 0): passing;
@@ -35,6 +36,7 @@ html {
   );
   --player-type: if(
     style(--phase: setup): human;
+    style(--game-state: over): human;
     style((--player: black) and (--is-cpu-black: 1)): cpu;
     style((--player: white) and (--is-cpu-white: 1)): cpu;
     else: human;
@@ -64,6 +66,7 @@ html::after {
     else: var(--black-symbol) counter(black) '\9' var(--white-symbol) counter(white);
   ) '\Avs\A' if(
     style(--phase: setup): 'Switch modes, then click the board to start!';
+    style(--game-state: over): 'Click the board to play again!';
     else: 'Click outside the board to pause.';
   );
 }
@@ -231,6 +234,9 @@ body::after {
 }
 @container style(--phase: play) {
   html::scroll-button(*) { interactivity: inert }
+}
+@container style(--game-state: over) {
+  body:active { display: inline }
 }
 @function --initial-color() returns type(black | white | transparent) {
   result: if(
