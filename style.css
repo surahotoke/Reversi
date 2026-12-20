@@ -79,7 +79,10 @@ html::after {
   height: --bs(100);
   border: solid var(--board-border);
   border-radius: --ss(21);
-  background: radial-gradient(transparent, #0006), var(--board-color);
+  background:
+    conic-gradient(#fff4 var(--replay-transition-progress), transparent 0),
+    radial-gradient(transparent, #0006),
+    var(--board-color);
   display: flex;
   clip-path: inset(-5%);
   transition: filter 300ms, var(--board-starting-transition);
@@ -130,6 +133,11 @@ html::after {
   &::scroll-button(*) { all: unset }
   html::scroll-button(*) { font-size: 1.3rem }
   ::scroll-marker-group { box-shadow: 0 0 --ss(16) #fff6 }
+  ::column::scroll-marker { --square-starting-transition: -none }
+}
+@container style(--game-state: over) {
+  ::scroll-marker-group { cursor: pointer }
+  :active::scroll-marker-group { --replay-transition-progress: 100%; transition: --replay-transition-progress 350ms ease-out }
 }
 @function --row() returns <integer> {
   result: calc(if(
@@ -203,6 +211,11 @@ html::after {
   syntax: '<percentage>';
   inherits: false;
   initial-value: 100%;
+}
+@property --replay-transition-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
 @property --phase {
   syntax: 'setup | play';

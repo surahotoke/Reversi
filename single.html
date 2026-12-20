@@ -70,6 +70,7 @@ html {
   );
   --game-state: if(
     style(--phase: setup): none;
+    style(--stones: 0): none;
     style(min(var(--black), var(--white)) = 0): over;
     style(--stones: 64): over;
     style(--has-moves: 1): playing;
@@ -78,6 +79,7 @@ html {
   );
   --player-type: if(
     style(--phase: setup): human;
+    style(--game-state: over): human;
     style((--player: black) and (--is-cpu-black: 1)): cpu;
     style((--player: white) and (--is-cpu-white: 1)): cpu;
     else: human;
@@ -134,6 +136,7 @@ html::after {
     else: var(--black-symbol) counter(black) '\9' var(--white-symbol) counter(white);
   ) '\Avs\A' if(
     style(--phase: setup): 'Switch modes, then click the board to start!';
+    style(--game-state: over): 'Hold the board to play again!';
     else: 'Click outside the board to pause.';
   );
   position-area: bottom;
@@ -216,7 +219,10 @@ body::after {
   height: --bs(100);
   border: solid var(--board-border);
   border-radius: --ss(21);
-  background: radial-gradient(transparent, #0006), var(--board-color);
+  background:
+    conic-gradient(#fff4 var(--replay-transition-progress), transparent 0),
+    radial-gradient(transparent, #0006),
+    var(--board-color);
   display: flex;
   clip-path: inset(-5%);
   transition: filter 300ms, var(--board-starting-transition);
@@ -363,6 +369,12 @@ body::after {
     font-size: 1.3rem;
   }
   ::scroll-marker-group { box-shadow: 0 0 --ss(16) #fff6 }
+  ::column::scroll-marker { --square-starting-transition: -none }
+}
+@container style(--game-state: over) {
+  body:active { display: inline; transition: display 0s .4s allow-discrete }
+  ::scroll-marker-group { cursor: pointer }
+  :active::scroll-marker-group { --replay-transition-progress: 100%; transition: --replay-transition-progress 350ms ease-out }
 }
 @function --row() returns <integer> {
   result: calc(if(
@@ -627,6 +639,11 @@ body::after {
   syntax: '<percentage>';
   inherits: false;
   initial-value: 100%;
+}
+@property --replay-transition-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
 @property --has-moves {
   syntax: '<integer>';
