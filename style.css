@@ -7,6 +7,26 @@
   --white-stone-color: #eed;
   --focus-color: gold;
   color: light-dark(#222, #ddd);
+  --title-starting-transition: opacity 600ms ease-in, scale 300ms;
+  --board-starting-transition: clip-path 600ms ease-out 400ms, opacity 600ms ease-out 400ms;
+  --status-starting-transition: opacity 400ms 900ms;
+  --mode-starting-transition: clip-path 200ms ease-out 1000ms;
+  --square-starting-transition: opacity 600ms ease-in 1100ms;
+  @starting-style {
+    &::before { opacity: 0; scale: 1.2 } /* title */
+    ::scroll-marker-group { clip-path: inset(50% 0); opacity: 0 } /* board */
+    &::after { opacity: 0 } /* status */
+    &::scroll-button(*) { clip-path: inset(0 100% 0 0) } /* mode */
+    ::column::scroll-marker { opacity: 0 } /* square */
+  }
+  @media (prefers-reduced-motion) {
+    --title-starting-transition: -none;
+    --board-starting-transition: -none;
+    --status-starting-transition: -none;
+    --mode-starting-transition: -none;
+    --square-starting-transition: -none;
+    ::column::scroll-marker { --flip-transition-progress: initial }
+  }
 }
 html {
   font-size: --ss(35);
@@ -20,6 +40,8 @@ html {
     position-area: center;
     font: unset;
     cursor: pointer;
+    clip-path: inset(0);
+    transition: var(--mode-starting-transition);
   }
   &::scroll-button(*):enabled { z-index: 1 }
   &::scroll-button(*):disabled { visibility: hidden }
@@ -34,9 +56,11 @@ html::before {
   position-area: top;
   font: bold 2.5rem serif;
   text-shadow: 0 .04em .08em light-dark(#0006, #fff6);
+  transition: var(--title-starting-transition);
 }
 html::after {
   anchor-name: --status;
+  transition: var(--status-starting-transition);
   position-area: bottom;
   white-space: pre;
   tab-size: --bs(60);
@@ -57,7 +81,8 @@ html::after {
   background: var(--board-color);
   box-shadow: inset 0 0 --bs(60) #0008, var(--backlight, 0 0);
   display: flex;
-  transition: filter 300ms;
+  clip-path: inset(-5%);
+  transition: filter 300ms, var(--board-starting-transition);
 }
 ::column {
   timeline-scope: --mapping;
@@ -78,7 +103,9 @@ html::after {
   --row: --row();
   --col: --col();
   --flip-transition-progress: if(style(--is-writing-color: 1): 0%);
-  transition: if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms);
+  transition:
+    if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms),
+    var(--square-starting-transition);
   background: --stone-image(), --hint-image();
   scale: --flip-transition(1.1, 1);
 }
@@ -87,9 +114,6 @@ html::after {
 ::column::scroll-marker:focus-visible {
   outline: solid --ss(6) var(--focus-color);
   outline-offset: --ss(-10);
-}
-@media (prefers-reduced-motion) {
-  ::column::scroll-marker { --flip-transition-progress: initial }
 }
 @container style(--phase: setup) {
   html::scroll-button(*) {

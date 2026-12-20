@@ -23,6 +23,26 @@
     --white-symbol: '●';
     --result-symbols: symbols('○WIN' 'DRAW' '●WIN');
   }
+  --title-starting-transition: opacity 600ms ease-in, scale 300ms;
+  --board-starting-transition: clip-path 600ms ease-out 400ms, opacity 600ms ease-out 400ms;
+  --status-starting-transition: opacity 400ms 900ms;
+  --mode-starting-transition: clip-path 200ms ease-out 1000ms;
+  --square-starting-transition: opacity 600ms ease-in 1100ms;
+  @starting-style {
+    &::before { opacity: 0; scale: 1.2 } /* title */
+    ::scroll-marker-group { clip-path: inset(50% 0); opacity: 0 } /* board */
+    &::after { opacity: 0 } /* status */
+    &::scroll-button(*) { clip-path: inset(0 100% 0 0) } /* mode */
+    ::column::scroll-marker { opacity: 0 } /* square */
+  }
+  @media (prefers-reduced-motion) {
+    --title-starting-transition: -none;
+    --board-starting-transition: -none;
+    --status-starting-transition: -none;
+    --mode-starting-transition: -none;
+    --square-starting-transition: -none;
+    ::column::scroll-marker { --flip-transition-progress: initial }
+  }
 }
 html, body { overflow: hidden }
 html {
@@ -80,6 +100,8 @@ html {
     position-area: center;
     font: unset;
     cursor: pointer;
+    clip-path: inset(0);
+    transition: var(--mode-starting-transition);
   }
   &::scroll-button(*):enabled { z-index: 1 }
   &::scroll-button(*):disabled { visibility: hidden }
@@ -99,10 +121,11 @@ html::before {
   position-area: top;
   font: bold 2.5rem serif;
   text-shadow: 0 .04em .08em light-dark(#0006, #fff6);
+  transition: var(--title-starting-transition);
 }
 html::after {
   anchor-name: --status;
-  transition: --game-state 0s .2s allow-discrete;
+  transition: --game-state 0s .2s allow-discrete, var(--status-starting-transition);
   counter-reset: result calc(2 + sign(var(--white) - var(--black)));
   content: if(
     style(--game-state: passing): 'pass...';
@@ -195,7 +218,8 @@ body::after {
   background: var(--board-color);
   box-shadow: inset 0 0 --bs(60) #0008, var(--backlight, 0 0);
   display: flex;
-  transition: filter 300ms;
+  clip-path: inset(-5%);
+  transition: filter 300ms, var(--board-starting-transition);
 }
 ::column {
   timeline-scope: --mapping, --count-self;
@@ -247,7 +271,8 @@ body::after {
   transition:
     if(style(--is-writing-color: 1): -none; else: --written-color 0s 9e9s allow-discrete),
     --written-pass 0s if(style(--is-writing-pass: 1): 1s; else: 9e9s) allow-discrete,
-    if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms);
+    if(style(--is-writing-color: 1): -none; else: --flip-transition-progress ease-out 200ms),
+    var(--square-starting-transition);
   --is-valid: sign(--digit(var(--count-self), 1, 4096));
   --is-cpu-picked: --digit(var(--count-self), 4096, 2);
   --square-color: if(
@@ -317,9 +342,6 @@ body::after {
   outline-offset: --ss(-10);
 }
 ::column::scroll-marker:target-current { --is-human-picked: 1 }
-@media (prefers-reduced-motion) {
-  ::column::scroll-marker { --flip-transition-progress: initial }
-}
 @container style(--phase: setup) {
   html::scroll-button(*) {
     width: 9.6ch;
