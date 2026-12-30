@@ -25,5 +25,9 @@ Reversi written entirely in CSS. Play against the computer or another player. Mi
 
 - Two-player version: [Reversi-pvp](https://github.com/surahotoke/Reversi-pvp)
 - Basic version with a computer opponent: [Reversi-cpu](https://github.com/surahotoke/Reversi-cpu)
+- How it works (articles in Japanese)
+  1. Building Reversi in CSS alone: [Zenn](https://zenn.dev/jigjp_engineer/articles/0e3b2336d9f95a)
+  2. Adding a computer opponent: [Zenn](https://zenn.dev/jigjp_engineer/articles/0ceb2706b85e39)
+  3. Polishing the look and playability: [Zenn](https://zenn.dev/jigjp_engineer/articles/4b2ee0d5ace355)
 - Previous version: [Reversi-legacy](https://github.com/surahotoke/Reversi-legacy)
 - License: [MIT](LICENSE)
