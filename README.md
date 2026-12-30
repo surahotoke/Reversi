@@ -2,6 +2,8 @@
 
 Reversi written entirely in CSS. Play against the computer or another player. Minimal HTML, zero JavaScript.
 
+<img width="360" alt="Playing against the computer in dark mode" src="https://github.com/user-attachments/assets/a625345b-4f3d-45d6-93ef-ce0f82fbe485">
+
 **[Play it here](https://surahotoke.github.io/Reversi)** (requires Chrome 157 or later)
 
 ## Files
